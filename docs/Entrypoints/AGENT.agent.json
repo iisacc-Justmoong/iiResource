@@ -1,0 +1,118 @@
+{
+  "format": "iisacc.agent-document",
+  "schema_version": 1,
+  "document_id": "urn:iisacc:document:bc080fbe98c1f779f5ea5c2cb8d782eebcc012e193c2243c5b3d2ab1fb51f5a7",
+  "project": {
+    "id": "urn:iisacc:project:SDK%2FiiResource",
+    "name": "iiResource",
+    "root": "SDK/iiResource",
+    "kind": "sdk"
+  },
+  "source": {
+    "path": "AGENT.md",
+    "sha256": "fa445a4d6b1a8184059d51faa3066041b723891565592357b2095b08b587ce22",
+    "bytes": 653,
+    "line_count": 8,
+    "encoding": "utf-8",
+    "language": "en"
+  },
+  "document": {
+    "title": "iiResource agent guidance",
+    "role": "instructions",
+    "authority": "markdown_source"
+  },
+  "blocks": [
+    {
+      "id": "b000001",
+      "kind": "heading",
+      "start_line": 1,
+      "end_line": 1,
+      "raw": "# iiResource agent guidance\n",
+      "level": 1,
+      "title": "iiResource agent guidance"
+    },
+    {
+      "id": "b000002",
+      "kind": "blank",
+      "start_line": 2,
+      "end_line": 2,
+      "raw": "\n"
+    },
+    {
+      "id": "b000003",
+      "kind": "list",
+      "start_line": 3,
+      "end_line": 8,
+      "raw": "- Keep this SDK independent of every other SDK, UI, filesystem and network implementation.\n- Public headers and their sources live together under `src/iiResource/`.\n- Resource, revision, location and replica identities are distinct; never derive identity from a hash or locator.\n- Preserve unknown and unverified states. Do not turn a declared replica into proof of availability or integrity.\n- Change tests and paired human/agent documentation alongside source changes. Use `build/` for builds and test artifacts.\n- `docs/ResourceModel.md` is authoritative and `docs/ResourceModel.agent.json` is its structured projection.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "Keep this SDK independent of every other SDK, UI, filesystem and network implementation.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Public headers and their sources live together under `src/iiResource/`.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Resource, revision, location and replica identities are distinct; never derive identity from a hash or locator.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Preserve unknown and unverified states. Do not turn a declared replica into proof of availability or integrity.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Change tests and paired human/agent documentation alongside source changes. Use `build/` for builds and test artifacts.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "`docs/ResourceModel.md` is authoritative and `docs/ResourceModel.agent.json` is its structured projection.",
+          "checked": null
+        }
+      ]
+    }
+  ],
+  "outline": [
+    {
+      "block_id": "b000001",
+      "parent_id": null,
+      "level": 1,
+      "title": "iiResource agent guidance",
+      "anchor": "iiresource-agent-guidance",
+      "start_line": 1
+    }
+  ],
+  "indexes": {
+    "directive_candidates": [
+      {
+        "block_id": "b000003",
+        "line": 5,
+        "text": "- Resource, revision, location and replica identities are distinct; never derive identity from a hash or locator.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000003",
+        "line": 6,
+        "text": "- Preserve unknown and unverified states. Do not turn a declared replica into proof of availability or integrity.",
+        "basis": "lexical_match",
+        "context": "list"
+      }
+    ],
+    "commands": [],
+    "links": [],
+    "tables": []
+  },
+  "provenance": {
+    "generator": "workspace-docs",
+    "version": "1.0.0",
+    "profile": "lossless-blocks-v1",
+    "derived": true
+  }
+}

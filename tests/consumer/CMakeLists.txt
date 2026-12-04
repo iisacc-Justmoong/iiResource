@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.24)
+project(iiResourceConsumer LANGUAGES CXX)
+find_package(iiResource 0.1 CONFIG REQUIRED)
+add_executable(consumer main.cpp)
+target_link_libraries(consumer PRIVATE iiResource::iiResource)
+add_executable(c_consumer c_main.cpp)
+target_link_libraries(c_consumer PRIVATE iiResource::C)

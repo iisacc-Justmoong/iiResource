@@ -1,0 +1,62 @@
+{
+  "format": "iisacc.agent-document-index",
+  "schema_version": 1,
+  "project": {
+    "id": "urn:iisacc:project:SDK%2FiiResource",
+    "name": "iiResource",
+    "root": "SDK/iiResource",
+    "kind": "sdk"
+  },
+  "documentation_root": "docs",
+  "agent_schema": "docs/agent-document.schema.json",
+  "documents": [
+    {
+      "document_id": "urn:iisacc:document:bc080fbe98c1f779f5ea5c2cb8d782eebcc012e193c2243c5b3d2ab1fb51f5a7",
+      "source": "AGENT.md",
+      "agent_json": "docs/Entrypoints/AGENT.agent.json",
+      "source_sha256": "fa445a4d6b1a8184059d51faa3066041b723891565592357b2095b08b587ce22",
+      "role": "instructions"
+    },
+    {
+      "document_id": "urn:iisacc:document:cfc8f72c8481350f25f9738c5768c13f0f3b99c04087327fdaeb72bbefb4740c",
+      "source": "README.md",
+      "agent_json": "docs/Entrypoints/README.agent.json",
+      "source_sha256": "d33ff9e7e3870c9b167833b2bb8b98635fdcdc016f834cb25eb756243a5861e3",
+      "role": "overview"
+    },
+    {
+      "document_id": "urn:iisacc:document:820f99380d0a37caa2241e5e304b7fa27f3a6bd4b17c3a85d7e684613f151e22",
+      "source": "docs/README.md",
+      "agent_json": "docs/README.agent.json",
+      "source_sha256": "9f686fb58471fab774b604c96c80aa0718dd75f3eae45fa11a20e7b31c106d4a",
+      "role": "overview"
+    },
+    {
+      "document_id": "urn:iisacc:document:912820dd1dd7560810620b60078faf016ddcfddf30e54d328607b7c4fc4acde0",
+      "source": "docs/ResourceModel.md",
+      "agent_json": "docs/ResourceModel.agent.json",
+      "source_sha256": "2c56009f5eea091049b59d6c1e517de73d5293c3d7b185b21ab39f8591a89cf9",
+      "role": "guide"
+    },
+    {
+      "document_id": "urn:iisacc:document:6c40b403a50ef500534850240b46e8acf4c798114522ad345ff6c13aa2be3bc1",
+      "source": "docs/ExternalResources.md",
+      "agent_json": "docs/ExternalResources.agent.json",
+      "source_sha256": "3e4362b3459acdc4da9a8e5ff461334cc0a604bc24f503799c2d0beaeb2fe886",
+      "role": "guide"
+    }
+  ],
+  "layout": {
+    "human_entry": "README.md",
+    "agent_entry": "AGENT.md",
+    "human_format": "markdown",
+    "agent_format": "structured_json",
+    "source_authority": "markdown"
+  },
+  "provenance": {
+    "generator": "manual-projection",
+    "version": "1",
+    "profile": "lossless-blocks-v1",
+    "derived": true
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "format": "iisacc.agent-document",
+  "schema_version": 1,
+  "document_id": "urn:iisacc:document:cfc8f72c8481350f25f9738c5768c13f0f3b99c04087327fdaeb72bbefb4740c",
+  "project": {
+    "id": "urn:iisacc:project:SDK%2FiiResource",
+    "name": "iiResource",
+    "root": "SDK/iiResource",
+    "kind": "sdk"
+  },
+  "source": {
+    "path": "README.md",
+    "sha256": "d33ff9e7e3870c9b167833b2bb8b98635fdcdc016f834cb25eb756243a5861e3",
+    "bytes": 1130,
+    "line_count": 19,
+    "encoding": "utf-8",
+    "language": "en"
+  },
+  "document": {
+    "title": "iiResource",
+    "role": "overview",
+    "authority": "markdown_source"
+  },
+  "blocks": [
+    {
+      "id": "b000001",
+      "kind": "heading",
+      "start_line": 1,
+      "end_line": 1,
+      "raw": "# iiResource\n",
+      "level": 1,
+      "title": "iiResource"
+    },
+    {
+      "id": "b000002",
+      "kind": "blank",
+      "start_line": 2,
+      "end_line": 2,
+      "raw": "\n"
+    },
+    {
+      "id": "b000003",
+      "kind": "paragraph",
+      "start_line": 3,
+      "end_line": 7,
+      "raw": "iiResource defines independent C++23 value types and validation contracts for\nlogical resources, content revisions, storage locations, and replicas. IDs,\nlocators, content hashes, and observed verification are separate concepts.\nThe library has no SDK, GUI, storage, or network dependency; a host supplies its\nown `ResourceSource`. A small C ABI provides the Python API.\n"
+    },
+    {
+      "id": "b000004",
+      "kind": "blank",
+      "start_line": 8,
+      "end_line": 8,
+      "raw": "\n"
+    },
+    {
+      "id": "b000005",
+      "kind": "paragraph",
+      "start_line": 9,
+      "end_line": 14,
+      "raw": "Use `iisdk-builder build --mode library --project . --platform host` as the\nstandard build entry. The builder's `build/` tree can enable `BUILD_TESTING` and\n`IIRESOURCE_BUILD_TESTS` for CTest; `install.sh` builds and tests before\ninstalling. Public targets are `iiResource::iiResource` and `iiResource::C`.\nSee [the resource contract](docs/ResourceModel.md) for ownership, uncertainty,\nand the Society adapter boundary.\n"
+    },
+    {
+      "id": "b000006",
+      "kind": "blank",
+      "start_line": 15,
+      "end_line": 15,
+      "raw": "\n"
+    },
+    {
+      "id": "b000007",
+      "kind": "paragraph",
+      "start_line": 16,
+      "end_line": 19,
+      "raw": "External-resource location and revision observations, lifetime-scoped\ninvalidation events, and host-coordinated temporary-resource purge plans are\navailable through `#include <iiResource>`, the C ABI, and Python. The host\nperforms discovery, delivery, and deletion. See the [operation contract](docs/ExternalResources.md).\n"
+    }
+  ],
+  "outline": [
+    {
+      "block_id": "b000001",
+      "parent_id": null,
+      "level": 1,
+      "title": "iiResource",
+      "anchor": "iiresource",
+      "start_line": 1
+    }
+  ],
+  "indexes": {
+    "directive_candidates": [],
+    "commands": [],
+    "links": [
+      {
+        "block_id": "b000005",
+        "line": 13,
+        "label": "the resource contract",
+        "target": "docs/ResourceModel.md",
+        "kind": "relative"
+      },
+      {
+        "block_id": "b000007",
+        "line": 19,
+        "label": "operation contract",
+        "target": "docs/ExternalResources.md",
+        "kind": "relative"
+      }
+    ],
+    "tables": []
+  },
+  "provenance": {
+    "generator": "manual-projection",
+    "version": "1",
+    "profile": "lossless-blocks-v1",
+    "derived": true
+  }
+}

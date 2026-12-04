@@ -1,0 +1,264 @@
+{
+  "format": "iisacc.agent-document",
+  "schema_version": 1,
+  "document_id": "urn:iisacc:document:912820dd1dd7560810620b60078faf016ddcfddf30e54d328607b7c4fc4acde0",
+  "project": {
+    "id": "urn:iisacc:project:SDK%2FiiResource",
+    "name": "iiResource",
+    "root": "SDK/iiResource",
+    "kind": "sdk"
+  },
+  "source": {
+    "path": "docs/ResourceModel.md",
+    "sha256": "2c56009f5eea091049b59d6c1e517de73d5293c3d7b185b21ab39f8591a89cf9",
+    "bytes": 2944,
+    "line_count": 38,
+    "encoding": "utf-8",
+    "language": "ko"
+  },
+  "document": {
+    "title": "자원, 내용 판본, 위치와 사본 계약",
+    "role": "guide",
+    "authority": "markdown_source"
+  },
+  "blocks": [
+    {
+      "id": "b000001",
+      "kind": "heading",
+      "start_line": 1,
+      "end_line": 1,
+      "raw": "# 자원, 내용 판본, 위치와 사본 계약\n",
+      "level": 1,
+      "title": "자원, 내용 판본, 위치와 사본 계약"
+    },
+    {
+      "id": "b000002",
+      "kind": "blank",
+      "start_line": 2,
+      "end_line": 2,
+      "raw": "\n"
+    },
+    {
+      "id": "b000003",
+      "kind": "paragraph",
+      "start_line": 3,
+      "end_line": 6,
+      "raw": "iiResource는 파일 시스템, Society, UI와 네트워크에 의존하지 않는 C++23 도메인\n모듈이다. Resource, ContentRevision, Location, Replica를 별도의 타입과 식별자로\n표현한다. 이 모듈은 파일 입출력, 권한, 동기화, 실제 저장이나 원격 접근을 수행하지\n않는다. 호스트가 소유한 저장소를 인터페이스로 연결한다.\n"
+    },
+    {
+      "id": "b000004",
+      "kind": "blank",
+      "start_line": 7,
+      "end_line": 7,
+      "raw": "\n"
+    },
+    {
+      "id": "b000005",
+      "kind": "list",
+      "start_line": 8,
+      "end_line": 16,
+      "raw": "- Resource ID는 이름, 표시 경로, 저장 위치, 해시와 독립적인 불투명한 식별자다.\n- ContentRevision은 자원 ID, 판본 ID, 선택적인 기준 판본 및 해시 증거를 가진다.\n  해시가 같더라도 서로 다른 자원이나 판본을 자동 병합하지 않는다.\n- Location은 제공자와 locator를 기술한다. 안정된 위치 ID를 모르면 비워 두며,\n  경로나 컨테이너 ID를 위치 ID로 만들어 내지 않는다.\n- Replica는 자원 ID와 특정 내용 판본을 참조하고 알려진 경우에만 위치 ID를\n  참조한다. 위치 힌트는 실제 사본의 존재나 검증 완료를 입증하지 않는다.\n- 관찰된 판본과 실제로 검증된 판본을 혼동하지 않는다. 알 수 없는 정보는 비워\n  두거나 미확인 상태로 표현하며 확인되지 않은 근거를 만들어 내지 않는다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "Resource ID는 이름, 표시 경로, 저장 위치, 해시와 독립적인 불투명한 식별자다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "ContentRevision은 자원 ID, 판본 ID, 선택적인 기준 판본 및 해시 증거를 가진다. 해시가 같더라도 서로 다른 자원이나 판본을 자동 병합하지 않는다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Location은 제공자와 locator를 기술한다. 안정된 위치 ID를 모르면 비워 두며, 경로나 컨테이너 ID를 위치 ID로 만들어 내지 않는다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Replica는 자원 ID와 특정 내용 판본을 참조하고 알려진 경우에만 위치 ID를 참조한다. 위치 힌트는 실제 사본의 존재나 검증 완료를 입증하지 않는다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "관찰된 판본과 실제로 검증된 판본을 혼동하지 않는다. 알 수 없는 정보는 비워 두거나 미확인 상태로 표현하며 확인되지 않은 근거를 만들어 내지 않는다.",
+          "checked": null
+        }
+      ]
+    },
+    {
+      "id": "b000006",
+      "kind": "blank",
+      "start_line": 17,
+      "end_line": 17,
+      "raw": "\n"
+    },
+    {
+      "id": "b000007",
+      "kind": "paragraph",
+      "start_line": 18,
+      "end_line": 21,
+      "raw": "입력 검증은 누락된 식별자, 자기 자신을 기준으로 한 판본, 잘못된 해시 쌍,\n서로 다른 자원을 가리키는 판본·사본, 상충하는 관찰 판본 및 중복 식별자를\n거부한다. 일부 데이터만 읽은 스냅샷에는 해결되지 않은 참조가 남을 수 있으며,\n검증 통과는 내용 무결성 검사나 권한·가용성 확인을 뜻하지 않는다.\n"
+    },
+    {
+      "id": "b000008",
+      "kind": "blank",
+      "start_line": 22,
+      "end_line": 22,
+      "raw": "\n"
+    },
+    {
+      "id": "b000009",
+      "kind": "paragraph",
+      "start_line": 23,
+      "end_line": 26,
+      "raw": "`ResourceSource`는 호스트가 구현하는 조회 인터페이스다. Society에서는 앱의\n어댑터가 iiSocietyContainer의 기존 저장소 기록을 읽어 이 모델로 변환한다.\n기존 저장소와 파일 조작의 책임은 그대로 해당 SDK에 있으며, 새 모듈과 그 SDK는\n서로 의존하지 않는다. C ABI와 Python API도 같은 네이티브 검증 함수를 사용한다.\n"
+    },
+    {
+      "id": "b000010",
+      "kind": "blank",
+      "start_line": 27,
+      "end_line": 27,
+      "raw": "\n"
+    },
+    {
+      "id": "b000011",
+      "kind": "paragraph",
+      "start_line": 28,
+      "end_line": 30,
+      "raw": "테스트는 동일한 내용의 서로 다른 자원, 이름·위치 변경, 미확인 사본, 잘못된\n참조와 C++·Python 인터페이스를 검사한다. 이 모듈의 존재는 기존 데이터를 새\n형식으로 이전했거나 기기 간 복제·충돌 해결이 완성되었다는 뜻이 아니다.\n"
+    },
+    {
+      "id": "b000012",
+      "kind": "blank",
+      "start_line": 31,
+      "end_line": 31,
+      "raw": "\n"
+    },
+    {
+      "id": "b000013",
+      "kind": "heading",
+      "start_line": 32,
+      "end_line": 32,
+      "raw": "## 외부 연결과 임시 자원\n",
+      "level": 2,
+      "title": "외부 연결과 임시 자원"
+    },
+    {
+      "id": "b000014",
+      "kind": "blank",
+      "start_line": 33,
+      "end_line": 33,
+      "raw": "\n"
+    },
+    {
+      "id": "b000015",
+      "kind": "paragraph",
+      "start_line": 34,
+      "end_line": 38,
+      "raw": "외부 위치 관찰, 연결 판본 비교, 수명에 묶인 무효화 이벤트와 임시 자원 정리\n계획·결과 조정은 [외부 자원 연결과 임시 자원 정리 계약](ExternalResources.md)을\n따른다. 입출력과 정리의 실제 실행은 자원 소유자와 호스트가 담당한다.\n판본 ID가 없는 외부 자원의 해시·수정 시각·크기 비교도 판본 ID를 만들거나 해시를\n신원으로 취급하지 않는다.\n"
+    }
+  ],
+  "outline": [
+    {
+      "block_id": "b000001",
+      "parent_id": null,
+      "level": 1,
+      "title": "자원, 내용 판본, 위치와 사본 계약",
+      "anchor": "자원-내용-판본-위치와-사본-계약",
+      "start_line": 1
+    },
+    {
+      "block_id": "b000013",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "외부 연결과 임시 자원",
+      "anchor": "외부-연결과-임시-자원",
+      "start_line": 32
+    }
+  ],
+  "indexes": {
+    "directive_candidates": [
+      {
+        "block_id": "b000003",
+        "line": 6,
+        "text": "않는다. 호스트가 소유한 저장소를 인터페이스로 연결한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 10,
+        "text": "해시가 같더라도 서로 다른 자원이나 판본을 자동 병합하지 않는다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000005",
+        "line": 12,
+        "text": "경로나 컨테이너 ID를 위치 ID로 만들어 내지 않는다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000005",
+        "line": 14,
+        "text": "참조한다. 위치 힌트는 실제 사본의 존재나 검증 완료를 입증하지 않는다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000005",
+        "line": 15,
+        "text": "- 관찰된 판본과 실제로 검증된 판본을 혼동하지 않는다. 알 수 없는 정보는 비워",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000005",
+        "line": 16,
+        "text": "두거나 미확인 상태로 표현하며 확인되지 않은 근거를 만들어 내지 않는다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000007",
+        "line": 21,
+        "text": "검증 통과는 내용 무결성 검사나 권한·가용성 확인을 뜻하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000009",
+        "line": 26,
+        "text": "서로 의존하지 않는다. C ABI와 Python API도 같은 네이티브 검증 함수를 사용한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000015",
+        "line": 38,
+        "text": "신원으로 취급하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      }
+    ],
+    "commands": [],
+    "links": [
+      {
+        "block_id": "b000015",
+        "line": 35,
+        "label": "외부 자원 연결과 임시 자원 정리 계약",
+        "target": "ExternalResources.md",
+        "kind": "relative"
+      }
+    ],
+    "tables": []
+  },
+  "provenance": {
+    "generator": "manual-projection",
+    "version": "1",
+    "profile": "lossless-blocks-v1",
+    "derived": true
+  }
+}

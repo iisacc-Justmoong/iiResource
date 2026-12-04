@@ -1,0 +1,13 @@
+#pragma once
+
+// C++ public entry for iiResource; the linked components select the API.
+
+#if defined(IISDK_IMPORT_IIRESOURCE_C)
+#include <iiResource/ResourceC.h>
+#include <iiResource/ResourceOperationsC.h>
+#endif
+
+#if defined(IISDK_IMPORT_IIRESOURCE_CORE)
+#include <iiResource/Resource.h>
+#include <iiResource/ResourceOperations.h>
+#endif

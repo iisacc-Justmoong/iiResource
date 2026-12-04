@@ -1,0 +1,112 @@
+{
+  "format": "iisacc.agent-document",
+  "schema_version": 1,
+  "document_id": "urn:iisacc:document:820f99380d0a37caa2241e5e304b7fa27f3a6bd4b17c3a85d7e684613f151e22",
+  "project": {
+    "id": "urn:iisacc:project:SDK%2FiiResource",
+    "name": "iiResource",
+    "root": "SDK/iiResource",
+    "kind": "sdk"
+  },
+  "source": {
+    "path": "docs/README.md",
+    "sha256": "9f686fb58471fab774b604c96c80aa0718dd75f3eae45fa11a20e7b31c106d4a",
+    "bytes": 488,
+    "line_count": 8,
+    "encoding": "utf-8",
+    "language": "ko"
+  },
+  "document": {
+    "title": "iiResource 문서",
+    "role": "overview",
+    "authority": "markdown_source"
+  },
+  "blocks": [
+    {
+      "id": "b000001",
+      "kind": "heading",
+      "start_line": 1,
+      "end_line": 1,
+      "raw": "# iiResource 문서\n",
+      "level": 1,
+      "title": "iiResource 문서"
+    },
+    {
+      "id": "b000002",
+      "kind": "blank",
+      "start_line": 2,
+      "end_line": 2,
+      "raw": "\n"
+    },
+    {
+      "id": "b000003",
+      "kind": "list",
+      "start_line": 3,
+      "end_line": 4,
+      "raw": "- [자원·내용 판본·위치·복제본 계약](ResourceModel.md)\n- [외부 자원 연결과 임시 자원 정리 계약](ExternalResources.md)\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "[자원·내용 판본·위치·복제본 계약](ResourceModel.md)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "[외부 자원 연결과 임시 자원 정리 계약](ExternalResources.md)",
+          "checked": null
+        }
+      ]
+    },
+    {
+      "id": "b000004",
+      "kind": "blank",
+      "start_line": 5,
+      "end_line": 5,
+      "raw": "\n"
+    },
+    {
+      "id": "b000005",
+      "kind": "paragraph",
+      "start_line": 6,
+      "end_line": 8,
+      "raw": "각 Markdown의 같은 이름의 `.agent.json`은 해당 문서의 구조화된 투영이다.\n정식 문서 동기화 도구가 작업 공간에 없을 때는 원문 블록·줄 범위·해시를 수동으로\n투영하고 생성자를 `manual-projection`으로 기록한다. 도구 복구 후 재생성할 수 있다.\n"
+    }
+  ],
+  "outline": [
+    {
+      "block_id": "b000001",
+      "parent_id": null,
+      "level": 1,
+      "title": "iiResource 문서",
+      "anchor": "iiresource-문서",
+      "start_line": 1
+    }
+  ],
+  "indexes": {
+    "directive_candidates": [],
+    "commands": [],
+    "links": [
+      {
+        "block_id": "b000003",
+        "line": 3,
+        "label": "자원·내용 판본·위치·복제본 계약",
+        "target": "ResourceModel.md",
+        "kind": "relative"
+      },
+      {
+        "block_id": "b000003",
+        "line": 4,
+        "label": "외부 자원 연결과 임시 자원 정리 계약",
+        "target": "ExternalResources.md",
+        "kind": "relative"
+      }
+    ],
+    "tables": []
+  },
+  "provenance": {
+    "generator": "manual-projection",
+    "version": "1",
+    "profile": "lossless-blocks-v1",
+    "derived": true
+  }
+}
