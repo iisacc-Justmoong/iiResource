@@ -10,8 +10,8 @@
   },
   "source": {
     "path": "AGENT.md",
-    "sha256": "fa445a4d6b1a8184059d51faa3066041b723891565592357b2095b08b587ce22",
-    "bytes": 653,
+    "sha256": "b744cc74963d53ae18bbcb442be969969c063d693a059feced4f108574bb6856",
+    "bytes": 699,
     "line_count": 8,
     "encoding": "utf-8",
     "language": "en"
@@ -43,7 +43,7 @@
       "kind": "list",
       "start_line": 3,
       "end_line": 8,
-      "raw": "- Keep this SDK independent of every other SDK, UI, filesystem and network implementation.\n- Public headers and their sources live together under `src/iiResource/`.\n- Resource, revision, location and replica identities are distinct; never derive identity from a hash or locator.\n- Preserve unknown and unverified states. Do not turn a declared replica into proof of availability or integrity.\n- Change tests and paired human/agent documentation alongside source changes. Use `build/` for builds and test artifacts.\n- `docs/ResourceModel.md` is authoritative and `docs/ResourceModel.agent.json` is its structured projection.\n",
+      "raw": "- Use iiSDKCore Contracts as the shared foundation; keep this SDK independent of other SDKs, UI, filesystem and network implementations.\n- Public headers and their sources live together under `src/iiResource/`.\n- Resource, revision, location and replica identities are distinct; never derive identity from a hash or locator.\n- Preserve unknown and unverified states. Do not turn a declared replica into proof of availability or integrity.\n- Change tests and paired human/agent documentation alongside source changes. Use `build/` for builds and test artifacts.\n- `docs/ResourceModel.md` is authoritative and `docs/ResourceModel.agent.json` is its structured projection.\n",
       "items": [
         {
           "marker": "-",

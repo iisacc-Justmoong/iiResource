@@ -130,10 +130,12 @@ public:
 enum class PurgeEligibility { unknown, permitted, in_use, protected_target };
 /// An owner may report a completed removal, an absent target, or partial failure.
 enum class PurgeReceiptStatus { purged, already_absent, failed };
-/// Earlier blocking/selection values remain reserved; forced requests emit
-/// pending, purged, already_absent, failed or unverified outcomes.
+/// Full forced requests emit pending, purged, already_absent, failed or
+/// unverified outcomes. Selected requests also use not_selected, blocked and
+/// unknown without authorizing a release of those targets.
 enum class PurgeOutcome { not_selected, pending, blocked, unknown, purged, already_absent, failed, unverified };
-/// Completion is true only after every registered target has verified release evidence.
+/// Completion requires verified release of every target within the operation's
+/// scope: all registered targets for full purge, selected targets for selection.
 enum class PurgeCompletion { in_progress, complete, failed };
 
 /// A temporary target explicitly registered by its owner. `category` is an
@@ -177,10 +179,10 @@ struct CachePurgeReceipt final {
     std::optional<std::uint64_t> remainingUnits;
     Evidence releaseEvidence = Evidence::unknown;
 };
-/// Every request covers all targets in the sealed, complete registry snapshot.
-/// `targets` is a legacy hint; any supplied targets must agree with the
-/// registry inventory, and a partial list never narrows cleanup.
-/// `selectedTargetIds` is ignored and cannot prevent or restrict cleanup.
+/// The host supplies the same sealed, complete registry snapshot to either
+/// coordinator. `targets` is a legacy hint and must agree with the inventory.
+/// Full purge ignores `selectedTargetIds` and always covers the whole registry;
+/// selected purge requires explicit unique IDs and only covers those targets.
 /// For reconciliation supply the original snapshot and owner receipts.
 struct CachePurgeRequest final {
     std::string requestId;
@@ -204,7 +206,9 @@ struct CachePurgeDecision final {
 };
 /// `reportedBytes` totals known owner reports, including partially failed work;
 /// `unmeasuredPurges` counts purged/failed attempts with no measurement.
-/// Pending, unverified or failed targets cannot make `allReturned` true.
+/// Pending, blocked, unknown, unverified or failed targets within the chosen
+/// operation scope cannot make `allReturned` true. Unselected targets do not
+/// affect the completion of a selected purge.
 struct CachePurgeResult final {
     std::vector<CachePurgeDecision> decisions;
     std::uint64_t reportedBytes = 0;
@@ -219,6 +223,24 @@ public:
     /// Rejects duplicate IDs, conflicting inventories, stale receipts and size
     /// overflow. Reads only the caller's immutable inputs and returns a new
     /// value; no resources are accessed and concurrent calls are independent.
+    [[nodiscard]] OperationResult<CachePurgeResult> execute(const CachePurgeRequest&) const;
+};
+
+/// Plans release only for explicitly selected targets from a sealed, complete
+/// application registry. It never owns or operates on the external resources.
+/// Unselected entries stay in the result as `not_selected`, without a stop or
+/// release directive. In-use or protected selections are blocked; unknown
+/// eligibility remains unknown. Only permitted selections receive directives.
+/// A nonempty, unique selection is required. The host must keep the registry
+/// sealed and serialize owner effects until reconciliation.
+class SelectedPurgeCoordinator final {
+public:
+    /// Validates the whole inventory, selected identities and owner receipts.
+    /// Completion and byte totals cover the selected targets only. A missing,
+    /// duplicated or unknown selection, a receipt for an unselected owner, or
+    /// the same stale/invalid evidence rejected by full purge returns an error.
+    /// This pure calculation retains no inputs and supports independent calls
+    /// on immutable data from any thread; the caller manages data lifetimes.
     [[nodiscard]] OperationResult<CachePurgeResult> execute(const CachePurgeRequest&) const;
 };
 } // namespace ii::resource

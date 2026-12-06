@@ -65,6 +65,11 @@ def _configure_library(candidate, *, operations):
         library.iiresource_coordinate_purge.argtypes = [ctypes.POINTER(_CPurgeRequest), ctypes.POINTER(_CPurgeDecision),
                                                        ctypes.c_size_t, ctypes.POINTER(_CPurgeSummary)]
         library.iiresource_coordinate_purge.restype = ctypes.c_int
+        selected_purge = getattr(library, "iiresource_coordinate_selected_purge", None)
+        if selected_purge is not None:
+            selected_purge.argtypes = [ctypes.POINTER(_CPurgeRequest), ctypes.POINTER(_CPurgeDecision),
+                                       ctypes.c_size_t, ctypes.POINTER(_CPurgeSummary)]
+            selected_purge.restype = ctypes.c_int
     return library
 
 
@@ -616,54 +621,81 @@ class CachePurgeResult:
     all_returned: bool
 
 
+def _coordinate_purge(library, request: CachePurgeRequest, *, selected_only: bool) -> CachePurgeResult:
+    """Marshal immutable caller data and copy native outputs before returning.
+
+    No resource is released here. The supplied library and all request values
+    must remain valid for this call; owner effects and serialization are external.
+    """
+    if request.registry is None:
+        raise ValueError("a sealed, complete resource registry snapshot is required")
+    registry = request.registry
+    target_values = list(registry.targets)
+    known = {item.target_id: item for item in target_values}
+    if any(known.get(item.target_id) != item for item in request.targets):
+        raise ValueError("legacy targets must agree with the registry inventory")
+    targets = []
+    for item in target_values:
+        targets.append(_CPurgeTarget(*map(_encode, (item.target_id, item.owner_id, item.generation, item.category, item.resource_id)),
+            _enum(PurgeEligibility, item.eligibility), int(item.estimated_bytes is not None),
+            0 if item.estimated_bytes is None else _uint64(item.estimated_bytes)))
+    receipts = []
+    for item in request.receipts:
+        receipts.append(_CPurgeReceipt(*map(_encode, (item.request_id, item.target_id, item.owner_id, item.generation)),
+            _enum(PurgeReceiptStatus, item.status), int(item.reclaimed_bytes is not None),
+            0 if item.reclaimed_bytes is None else _uint64(item.reclaimed_bytes), _encode(item.detail),
+            _encode(item.application_id), _encode(item.registry_lifetime), _uint64(item.registry_revision),
+            _bool(item.quiesced, "quiesced"), int(item.remaining_units is not None),
+            0 if item.remaining_units is None else _uint64(item.remaining_units), _enum(Evidence, item.release_evidence)))
+    c_targets = (_CPurgeTarget * len(targets))(*targets)
+    c_receipts = (_CPurgeReceipt * len(receipts))(*receipts)
+    selected = _array(request.selected_target_ids)
+    inputs = _CPurgeRequest(_encode(request.request_id), c_targets, len(c_targets), selected, len(selected), c_receipts, len(c_receipts),
+        _encode(registry.application_id), _encode(registry.lifetime), _uint64(registry.revision),
+        _bool(registry.sealed, "registry.sealed"), _bool(registry.complete, "registry.complete"))
+    decisions = (_CPurgeDecision * len(c_targets))()
+    summary = _CPurgeSummary()
+    function = getattr(library, "iiresource_coordinate_selected_purge" if selected_only else "iiresource_coordinate_purge", None)
+    if function is None:
+        raise ResourceError("selected purge requires a newer explicit iiResource library")
+    _check(function(ctypes.byref(inputs), decisions, len(decisions), ctypes.byref(summary)), library)
+    output = [CachePurgeDecision(target_values[i].target_id, PurgeOutcome(item.outcome),
+                item.reclaimed_bytes if item.has_reclaimed_bytes else None, _decoded(item.detail) or "",
+                bool(item.force_stop_and_release), bool(item.requires_quiescence),
+                item.remaining_units if item.has_remaining_units else None, Evidence(item.release_evidence))
+              for i, item in enumerate(decisions)]
+    return CachePurgeResult(output, summary.reported_bytes, summary.unmeasured_purges,
+                            PurgeCompletion(summary.completion), bool(summary.all_returned))
+
+
 class CachePurgeCoordinator:
-    """Plan and reconcile purge operations; owners perform all real effects."""
+    """Plan all registered targets; the host performs all real effects."""
 
     def __init__(self, library):
-        """Retain the caller-supplied native binding for this proxy's lifetime."""
+        """Retain the explicitly supplied native binding for this proxy's lifetime."""
         if library is None:
             raise TypeError("an explicit native library is required")
         self._library = library
 
     def execute(self, request: CachePurgeRequest) -> CachePurgeResult:
-        """Return forced directives or reconcile reports without releasing resources.
+        """Return full-scope directives or reconcile explicit owner reports."""
+        return _coordinate_purge(self._library, request, selected_only=False)
 
-        The caller owns the immutable request during this call and executes the
-        directives externally. Invalid or conflicting snapshots raise an error.
+
+class SelectedPurgeCoordinator:
+    """Plan only explicit registered targets, with no access to those resources."""
+
+    def __init__(self, library):
+        """Retain the caller-provided native binding; never locate one implicitly."""
+        if library is None:
+            raise TypeError("an explicit native library is required")
+        self._library = library
+
+    def execute(self, request: CachePurgeRequest) -> CachePurgeResult:
+        """Validate selected owners and receipts; the caller runs all effects.
+
+        Invalid selection or stale evidence raises ResourceError. Independent
+        immutable requests may be evaluated concurrently with an appropriate
+        native library; the host serializes resource effects and their lifetime.
         """
-        if request.registry is None:
-            raise ValueError("a sealed, complete resource registry snapshot is required")
-        registry = request.registry
-        target_values = list(registry.targets)
-        known = {item.target_id: item for item in target_values}
-        if any(known.get(item.target_id) != item for item in request.targets):
-            raise ValueError("legacy targets must agree with the registry inventory")
-        targets = []
-        for item in target_values:
-            targets.append(_CPurgeTarget(*map(_encode, (item.target_id, item.owner_id, item.generation, item.category, item.resource_id)),
-                _enum(PurgeEligibility, item.eligibility), int(item.estimated_bytes is not None),
-                0 if item.estimated_bytes is None else _uint64(item.estimated_bytes)))
-        receipts = []
-        for item in request.receipts:
-            receipts.append(_CPurgeReceipt(*map(_encode, (item.request_id, item.target_id, item.owner_id, item.generation)),
-                _enum(PurgeReceiptStatus, item.status), int(item.reclaimed_bytes is not None),
-                0 if item.reclaimed_bytes is None else _uint64(item.reclaimed_bytes), _encode(item.detail),
-                _encode(item.application_id), _encode(item.registry_lifetime), _uint64(item.registry_revision),
-                _bool(item.quiesced, "quiesced"), int(item.remaining_units is not None),
-                0 if item.remaining_units is None else _uint64(item.remaining_units), _enum(Evidence, item.release_evidence)))
-        c_targets = (_CPurgeTarget * len(targets))(*targets)
-        c_receipts = (_CPurgeReceipt * len(receipts))(*receipts)
-        selected = _array(request.selected_target_ids)
-        inputs = _CPurgeRequest(_encode(request.request_id), c_targets, len(c_targets), selected, len(selected), c_receipts, len(c_receipts),
-            _encode(registry.application_id), _encode(registry.lifetime), _uint64(registry.revision),
-            _bool(registry.sealed, "registry.sealed"), _bool(registry.complete, "registry.complete"))
-        decisions = (_CPurgeDecision * len(c_targets))()
-        summary = _CPurgeSummary()
-        _check(self._library.iiresource_coordinate_purge(ctypes.byref(inputs), decisions, len(decisions), ctypes.byref(summary)), self._library)
-        output = [CachePurgeDecision(target_values[i].target_id, PurgeOutcome(item.outcome),
-                    item.reclaimed_bytes if item.has_reclaimed_bytes else None, _decoded(item.detail) or "",
-                    bool(item.force_stop_and_release), bool(item.requires_quiescence),
-                    item.remaining_units if item.has_remaining_units else None, Evidence(item.release_evidence))
-                  for i, item in enumerate(decisions)]
-        return CachePurgeResult(output, summary.reported_bytes, summary.unmeasured_purges,
-                                PurgeCompletion(summary.completion), bool(summary.all_returned))
+        return _coordinate_purge(self._library, request, selected_only=True)

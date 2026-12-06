@@ -10,8 +10,8 @@
   },
   "source": {
     "path": "README.md",
-    "sha256": "d33ff9e7e3870c9b167833b2bb8b98635fdcdc016f834cb25eb756243a5861e3",
-    "bytes": 1130,
+    "sha256": "8c3788890b5a641d15af5f5a6a7cafea8a0753e540561527122693260ac95321",
+    "bytes": 1152,
     "line_count": 19,
     "encoding": "utf-8",
     "language": "en"
@@ -43,7 +43,7 @@
       "kind": "paragraph",
       "start_line": 3,
       "end_line": 7,
-      "raw": "iiResource defines independent C++23 value types and validation contracts for\nlogical resources, content revisions, storage locations, and replicas. IDs,\nlocators, content hashes, and observed verification are separate concepts.\nThe library has no SDK, GUI, storage, or network dependency; a host supplies its\nown `ResourceSource`. A small C ABI provides the Python API.\n"
+      "raw": "iiResource defines independent C++23 value types and validation contracts for\nlogical resources, content revisions, storage locations, and replicas. IDs,\nlocators, content hashes, and observed verification are separate concepts.\nThe library uses iiSDKCore Contracts and has no GUI, storage, or network dependency;\na host supplies its own `ResourceSource`. A small C ABI provides the Python API.\n"
     },
     {
       "id": "b000004",
@@ -71,7 +71,7 @@
       "kind": "paragraph",
       "start_line": 16,
       "end_line": 19,
-      "raw": "External-resource location and revision observations, lifetime-scoped\ninvalidation events, and host-coordinated temporary-resource purge plans are\navailable through `#include <iiResource>`, the C ABI, and Python. The host\nperforms discovery, delivery, and deletion. See the [operation contract](docs/ExternalResources.md).\n"
+      "raw": "External-resource location and revision observations, lifetime-scoped\ninvalidation events, and host-coordinated full or selected purge plans are\navailable through `#include <iiResource>`, the C ABI, and Python. The host\nperforms discovery, delivery, and deletion. See the [operation contract](docs/ExternalResources.md).\n"
     }
   ],
   "outline": [

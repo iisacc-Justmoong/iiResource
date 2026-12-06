@@ -1,6 +1,6 @@
 # iiResource agent guidance
 
-- Keep this SDK independent of every other SDK, UI, filesystem and network implementation.
+- Use iiSDKCore Contracts as the shared foundation; keep this SDK independent of other SDKs, UI, filesystem and network implementations.
 - Public headers and their sources live together under `src/iiResource/`.
 - Resource, revision, location and replica identities are distinct; never derive identity from a hash or locator.
 - Preserve unknown and unverified states. Do not turn a declared replica into proof of availability or integrity.

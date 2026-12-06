@@ -230,7 +230,11 @@ OperationResult<LinkedResourceRevisionResult> LinkedResourceRevisionResolver::ex
     return result;
 }
 
-OperationResult<CachePurgeResult> CachePurgeCoordinator::execute(const CachePurgeRequest& request) const {
+namespace {
+// Both public operations share the same complete-inventory and evidence
+// validation. `selectedOnly` changes only the explicit authority scope; no
+// resource is touched and no caller-owned state is retained or modified.
+OperationResult<CachePurgeResult> coordinatePurge(const CachePurgeRequest& request, bool selectedOnly) {
     // Only the host can attest completeness and keep registration sealed. The
     // snapshot inventory is the sole source of targets for this request.
     const auto& registry = request.registry;
@@ -248,14 +252,36 @@ OperationResult<CachePurgeResult> CachePurgeCoordinator::execute(const CachePurg
             return std::unexpected(Error::invalid_text);
         if (!eligibility(target.eligibility)) return std::unexpected(Error::invalid_state);
         if (!indices.emplace(target.targetId, i).second) return std::unexpected(Error::duplicate_target);
-        // All states, including in-use/protected/unknown, receive the same forced directive.
-        result.decisions.push_back({target.targetId, PurgeOutcome::pending, {}, {}, true, true, {}, Evidence::unknown});
+        // The full operation keeps its existing force-release semantics. The
+        // scoped operation grants authority only after validating selection.
+        result.decisions.push_back({target.targetId, selectedOnly ? PurgeOutcome::not_selected : PurgeOutcome::pending,
+                                    {}, {}, !selectedOnly, !selectedOnly, {}, Evidence::unknown});
     }
     // A legacy partial inventory is a hint, not a filter. Conflicting targets
     // still invalidate the attested snapshot rather than concealing a resource.
     for (const auto& hint : request.targets) {
         const auto it = indices.find(hint.targetId);
         if (it == indices.end() || !(hint == targets[it->second])) return std::unexpected(Error::invalid_request);
+    }
+    if (selectedOnly) {
+        if (request.selectedTargetIds.empty()) return std::unexpected(Error::invalid_request);
+        std::unordered_set<std::string> selected;
+        for (const auto& targetId : request.selectedTargetIds) {
+            const auto it = indices.find(targetId);
+            if (it == indices.end()) return std::unexpected(Error::invalid_request);
+            if (!selected.insert(targetId).second) return std::unexpected(Error::duplicate_selection);
+            auto& decision = result.decisions[it->second];
+            const auto permission = targets[it->second].eligibility;
+            if (permission == PurgeEligibility::permitted) {
+                decision.outcome = PurgeOutcome::pending;
+                decision.forceStopAndRelease = true;
+                decision.requiresQuiescence = true;
+            } else {
+                // Selection alone is not authority to override an owner's
+                // protection, active work or unknown eligibility.
+                decision.outcome = permission == PurgeEligibility::unknown ? PurgeOutcome::unknown : PurgeOutcome::blocked;
+            }
+        }
     }
     // Selection is deliberately ignored: even stale or duplicate hints must
     // not prevent a valid complete registry from being processed in full.
@@ -266,6 +292,8 @@ OperationResult<CachePurgeResult> CachePurgeCoordinator::execute(const CachePurg
             receipt.requestId != request.requestId || !indices.contains(receipt.targetId)) return std::unexpected(Error::invalid_receipt);
         if (!received.insert(receipt.targetId).second) return std::unexpected(Error::invalid_receipt);
         const auto i = indices.at(receipt.targetId);
+        if (selectedOnly && result.decisions[i].outcome != PurgeOutcome::pending)
+            return std::unexpected(Error::invalid_receipt);
         const auto& target = targets[i];
         if (target.ownerId != receipt.ownerId) return std::unexpected(Error::invalid_receipt);
         if (target.generation != receipt.generation) return std::unexpected(Error::stale_generation);
@@ -299,10 +327,20 @@ OperationResult<CachePurgeResult> CachePurgeCoordinator::execute(const CachePurg
     const bool anyFailure = std::any_of(result.decisions.begin(), result.decisions.end(), [](const auto& decision) {
         return decision.outcome == PurgeOutcome::failed;
     });
-    result.allReturned = std::all_of(result.decisions.begin(), result.decisions.end(), [](const auto& decision) {
-        return decision.outcome == PurgeOutcome::purged || decision.outcome == PurgeOutcome::already_absent;
+    result.allReturned = std::all_of(result.decisions.begin(), result.decisions.end(), [selectedOnly](const auto& decision) {
+        return (selectedOnly && decision.outcome == PurgeOutcome::not_selected) ||
+               decision.outcome == PurgeOutcome::purged || decision.outcome == PurgeOutcome::already_absent;
     });
     result.completion = anyFailure ? PurgeCompletion::failed : result.allReturned ? PurgeCompletion::complete : PurgeCompletion::in_progress;
     return result;
+}
+} // namespace
+
+OperationResult<CachePurgeResult> CachePurgeCoordinator::execute(const CachePurgeRequest& request) const {
+    return coordinatePurge(request, false);
+}
+
+OperationResult<CachePurgeResult> SelectedPurgeCoordinator::execute(const CachePurgeRequest& request) const {
+    return coordinatePurge(request, true);
 }
 } // namespace ii::resource

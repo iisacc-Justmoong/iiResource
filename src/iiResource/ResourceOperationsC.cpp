@@ -101,8 +101,11 @@ extern "C" int iiresource_resolve_linked_revision(const iiresource_revision_requ
     });
 }
 
-extern "C" int iiresource_coordinate_purge(const iiresource_purge_request* request, iiresource_purge_decision* decisions,
-                                              size_t capacity, iiresource_purge_summary* summary) {
+namespace {
+// Marshal both public operations through one ownership and bounds check. The
+// scope flag selects a pure coordinator; output strings borrow the C input.
+int coordinate_purge(const iiresource_purge_request* request, iiresource_purge_decision* decisions,
+                     size_t capacity, iiresource_purge_summary* summary, bool selected_only) {
     return guard([&] {
         if (!request || !summary || capacity < request->target_count ||
             (request->target_count && (!request->targets || !decisions)) ||
@@ -137,7 +140,8 @@ extern "C" int iiresource_coordinate_purge(const iiresource_purge_request* reque
                 receipt.has_remaining_units ? std::optional<std::uint64_t>{receipt.remaining_units} : std::nullopt,
                 static_cast<r::Evidence>(receipt.release_evidence)});
         }
-        auto output = r::CachePurgeCoordinator{}.execute(input);
+        auto output = selected_only ? r::SelectedPurgeCoordinator{}.execute(input)
+                                    : r::CachePurgeCoordinator{}.execute(input);
         if (!output) return output.error();
         summary->reported_bytes = output->reportedBytes;
         summary->unmeasured_purges = output->unmeasuredPurges;
@@ -157,4 +161,15 @@ extern "C" int iiresource_coordinate_purge(const iiresource_purge_request* reque
         }
         return r::Error::none;
     });
+}
+} // namespace
+
+extern "C" int iiresource_coordinate_purge(const iiresource_purge_request* request, iiresource_purge_decision* decisions,
+                                             size_t capacity, iiresource_purge_summary* summary) {
+    return coordinate_purge(request, decisions, capacity, summary, false);
+}
+
+extern "C" int iiresource_coordinate_selected_purge(const iiresource_purge_request* request, iiresource_purge_decision* decisions,
+                                                      size_t capacity, iiresource_purge_summary* summary) {
+    return coordinate_purge(request, decisions, capacity, summary, true);
 }

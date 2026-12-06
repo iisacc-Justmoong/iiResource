@@ -14,14 +14,14 @@
       "document_id": "urn:iisacc:document:bc080fbe98c1f779f5ea5c2cb8d782eebcc012e193c2243c5b3d2ab1fb51f5a7",
       "source": "AGENT.md",
       "agent_json": "docs/Entrypoints/AGENT.agent.json",
-      "source_sha256": "fa445a4d6b1a8184059d51faa3066041b723891565592357b2095b08b587ce22",
+      "source_sha256": "b744cc74963d53ae18bbcb442be969969c063d693a059feced4f108574bb6856",
       "role": "instructions"
     },
     {
       "document_id": "urn:iisacc:document:cfc8f72c8481350f25f9738c5768c13f0f3b99c04087327fdaeb72bbefb4740c",
       "source": "README.md",
       "agent_json": "docs/Entrypoints/README.agent.json",
-      "source_sha256": "d33ff9e7e3870c9b167833b2bb8b98635fdcdc016f834cb25eb756243a5861e3",
+      "source_sha256": "8c3788890b5a641d15af5f5a6a7cafea8a0753e540561527122693260ac95321",
       "role": "overview"
     },
     {
@@ -42,7 +42,7 @@
       "document_id": "urn:iisacc:document:6c40b403a50ef500534850240b46e8acf4c798114522ad345ff6c13aa2be3bc1",
       "source": "docs/ExternalResources.md",
       "agent_json": "docs/ExternalResources.agent.json",
-      "source_sha256": "3e4362b3459acdc4da9a8e5ff461334cc0a604bc24f503799c2d0beaeb2fe886",
+      "source_sha256": "0e689f1aa2d86c491cccf941f3b6e85ee9128347ac9b49e0df45164b63ef8bfd",
       "role": "guide"
     }
   ],

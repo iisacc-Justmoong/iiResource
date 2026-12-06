@@ -137,6 +137,15 @@ typedef struct {
 int iiresource_coordinate_purge(const iiresource_purge_request *request, iiresource_purge_decision *decisions,
                                 size_t capacity, iiresource_purge_summary *summary);
 
+/* As above, but requires a nonempty, unique selection of registered target
+   IDs. Unselected entries return NOT_SELECTED with no release directive;
+   in-use/protected or unknown targets are blocked or remain unknown.
+   Results and byte totals cover selected targets; unselected receipts fail.
+   Buffers and borrowed detail strings have the same lifetime contract as the
+   full operation. The host performs and verifies all resource effects. */
+int iiresource_coordinate_selected_purge(const iiresource_purge_request *request, iiresource_purge_decision *decisions,
+                                         size_t capacity, iiresource_purge_summary *summary);
+
 #ifdef __cplusplus
 }
 #endif
